@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gestor de Promociones — Pizarra</title>
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💸</text></svg>"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
+
+      :root {
+        --mint: #06d6a0;
+        --mint-700: #0aa783;
+        --coral: #ff6b6b;
+        --honey: #ffd166;
+        --sky: #118ab2;
+        --ink: #272a31;
+        --muted: #667085;
+        --line: #e9edf3;
+        --bg: #f4f6fb;
+        --panel: #ffffff;
+        --card: #ffffff;
+        --shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
+        --shadow-strong: 0 18px 40px rgba(0, 0, 0, 0.14);
+      }
+      /* Dark theme */
+      [data-theme="dark"] {
+        --ink: #e6e7ea;
+        --muted: #a3a8b5;
+        --line: #2a3140;
+        --bg: #0f1523;
+        --panel: #141a2a;
+        --card: #101626;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        --shadow-strong: 0 18px 40px rgba(0, 0, 0, 0.55);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        background-image: radial-gradient(
+            40% 60% at 120% -10%,
+            rgba(17, 138, 178, 0.25) 0,
+            transparent 60%
+          ),
+          radial-gradient(
+            35% 60% at -20% -10%,
+            rgba(6, 214, 160, 0.18) 0,
+            transparent 60%
+          ),
+          radial-gradient(
+            60% 80% at 50% 120%,
+            rgba(255, 107, 107, 0.18) 0,
+            transparent 60%
+          );
+        background-attachment: fixed;
+      }
+
+      /* Header compacto */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: linear-gradient(
+          180deg,
+          var(--panel) 60%,
+          color-mix(in oklab, var(--panel), transparent 15%)
+        );
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: saturate(1.2) blur(6px);
+      }
+      .topbar-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0.6rem 1rem;
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+      }
+      .brand .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        color: white;
+        background: linear-gradient(135deg, var(--mint), #2bd3bf);
+        box-shadow: 0 6px 16px rgba(6, 214, 160, 0.3);
+        font-size: 1.05rem;
+      }
+      .brand span {
+        color: var(--ink);
+        font-size: 1rem;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 0.5rem;
+        align-items: end;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 150px;
+      }
+      .field label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      select {
+        appearance: none;
+        background: var(--panel);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 0.55rem 0.8rem;
+        font: inherit;
+        color: var(--ink);
+        outline: none;
+      }
+      select:focus {
+        box-shadow: 0 0 0 3px rgba(17, 138, 178, 0.18);
+      }
+
+      .actions {
+        display: flex;
+        gap: 0.4rem;
+        align-items: center;
+      }
+      .btn-small {
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 0.5rem 0.7rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .btn-small:hover {
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Theme toggle */
+      .theme-toggle {
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 0.45rem 0.7rem;
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      /* Board */
+      .board {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin: 0.6rem 0 0.8rem;
+      }
+      .section-head h1 {
+        margin: 0;
+        font-size: 1.05rem;
+        color: var(--ink);
+        letter-spacing: 0.2px;
+      }
+
+      /* Global stats */
+      .stats {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+      .stat {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.6rem 0.8rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        min-width: 180px;
+        box-shadow: var(--shadow);
+      }
+      .stat .k {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .stat .v {
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+      }
+
+      /* Card */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        flex: 1 1 260px;
+        max-width: calc(33.33% - 0.6rem);
+        min-width: 260px;
+        padding: 0.85rem 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        animation: fadeIn 0.25s ease;
+        transform: perspective(800px) translateZ(0);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      .card:hover {
+        transform: perspective(800px) translateY(-3px) rotateX(0.6deg)
+          rotateZ(0.2deg) scale(1.01);
+        box-shadow: var(--shadow-strong);
+      }
+      @media (max-width: 1024px) {
+        .card {
+          max-width: calc(50% - 0.5rem);
+        }
+      }
+      @media (max-width: 640px) {
+        .card {
+          max-width: 100%;
+        }
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+      }
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-width: 0;
+      }
+      .card-title h3 {
+        margin: 0;
+        font-size: 0.98rem;
+        color: var(--sky);
+        font-weight: 800;
+        letter-spacing: 0.1px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .pill {
+        font-size: 0.66rem;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 800;
+        background: rgba(6, 214, 160, 0.12);
+        color: #0a6b5a;
+        border: 1px solid rgba(6, 214, 160, 0.28);
+        white-space: nowrap;
+      }
+      [data-theme="dark"] .pill {
+        color: #aaf5e2;
+      }
+
+      .donut {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: conic-gradient(
+          var(--donut-color, #06d6a0) calc(var(--p, 0) * 1%),
+          rgba(127, 143, 163, 0.18) 0
+        );
+        display: grid;
+        place-items: center;
+        position: relative;
+        flex: 0 0 46px;
+      }
+      .donut::after {
+        content: "";
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .donut span {
+        position: absolute;
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .kv {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        row-gap: 0.18rem;
+        column-gap: 0.45rem;
+        font-size: 0.86rem;
+      }
+      .kv strong {
+        color: var(--coral);
+        font-weight: 800;
+      }
+      [data-theme="dark"] .kv strong {
+        color: #ff9a9a;
+      }
+
+      .days {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.28rem;
+      }
+      .badge-day {
+        font-size: 0.6rem;
+        padding: 0.12rem 0.4rem;
+        border-radius: 999px;
+        font-weight: 800;
+        background: #eefbf7;
+        color: #0e6d59;
+        border: 1px solid #c6efe3;
+      }
+      [data-theme="dark"] .badge-day {
+        background: #0d2a24;
+        color: #a0e8d7;
+        border-color: #1d4e45;
+      }
+
+      .progress {
+        height: 8px;
+        background: #eef2f7;
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+        margin-top: 0.2rem;
+      }
+      .progress > span {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0%;
+        background: linear-gradient(90deg, var(--mint), #1bd9c2);
+        transition: width 0.35s ease;
+      }
+      [data-theme="dark"] .progress {
+        background: #1c2435;
+      }
+
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        color: #7e8aa5;
+      }
+      [data-theme="dark"] .meta {
+        color: #9aa3b6;
+      }
+
+      .summary {
+        display: grid;
+        gap: 0.1rem;
+        font-size: 0.9rem;
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .row-actions {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: flex-end;
+        margin-top: 0.1rem;
+      }
+      .icon-btn {
+        border: 0;
+        background: transparent;
+        padding: 0.35rem 0.5rem;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        opacity: 0.85;
+        color: var(--ink);
+      }
+      .icon-btn:hover {
+        background: color-mix(in oklab, var(--panel), #7aa2c7 10%);
+      }
+
+      /* FAB hamburguesa + menú */
+      .fab {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.4rem;
+      }
+      .fab-main {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        border: 0;
+        cursor: pointer;
+        color: #fff;
+        font-size: 1.35rem;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--sky), #49b8e1);
+        box-shadow: 0 18px 28px rgba(17, 138, 178, 0.35);
+        transition: transform 0.15s ease;
+      }
+      .fab-main:hover {
+        transform: translateY(-2px);
+      }
+      .fab-menu {
+        display: none;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .fab.open .fab-menu {
+        display: flex;
+      }
+      .fab-item {
+        background: var(--panel);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 0.45rem 0.6rem;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.9rem;
+        color: var(--ink);
+      }
+      .fab-item .dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 0.9rem;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+      }
+      .dot.coral {
+        background: linear-gradient(135deg, var(--coral), #ff8a8a);
+      }
+      .dot.mint {
+        background: linear-gradient(135deg, var(--mint), #2bd3bf);
+      }
+
+      /* Modal */
+      .modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        place-items: center;
+        z-index: 70;
+      }
+      .modal.open {
+        display: grid;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(4px);
+        animation: fadeIn 0.2s ease;
+      }
+      .dialog {
+        position: relative;
+        width: min(620px, 90vw);
+        background: var(--panel);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+        padding: 1rem 1rem 1.1rem;
+        z-index: 1;
+        animation: pop 0.18s ease;
+      }
+      .dialog h2 {
+        margin: 0.2rem 0 0.6rem;
+        color: var(--ink);
+        font-size: 1.1rem;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+      }
+      @media (max-width: 600px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .form-row label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      select,
+      datalist {
+        width: 100%;
+        padding: 0.7rem 0.8rem;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font: inherit;
+        background: var(--panel);
+        color: var(--ink);
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(17, 138, 178, 0.15);
+        border-color: #cfe7f4;
+      }
+      .dialog-actions {
+        display: flex;
+        gap: 0.6rem;
+        justify-content: flex-end;
+        margin-top: 0.8rem;
+      }
+      .btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .btn.secondary {
+        background: color-mix(in oklab, var(--panel), #9db5ca 12%);
+        color: var(--ink);
+      }
+      .btn.primary {
+        background: linear-gradient(135deg, var(--mint), #2bd3bf);
+        color: #0b1b18;
+        box-shadow: 0 10px 20px rgba(6, 214, 160, 0.25);
+      }
+
+      .close-x {
+        position: absolute;
+        right: 0.5rem;
+        top: 0.5rem;
+        border: 0;
+        background: transparent;
+        font-size: 1.2rem;
+        cursor: pointer;
+        opacity: 0.7;
+        color: var(--ink);
+      }
+      .close-x:hover {
+        opacity: 1;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 18px;
+        z-index: 80;
+        background: #0b1b18;
+        color: #ecfff9;
+        padding: 0.65rem 0.9rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s, transform 0.15s;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, -6px);
+      }
+
+      /* Animaciones */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(6px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand" aria-label="Inicio">
+          <div class="logo">%</div>
+          <span>Gestor de Promos</span>
+        </div>
+
+        <div class="toolbar" role="group" aria-label="Controles">
+          <div class="field">
+            <label for="filter-banco">Banco</label>
+            <select id="filter-banco"></select>
+          </div>
+          <div class="field">
+            <label for="filter-tipo">Tipo</label>
+            <select id="filter-tipo"></select>
+          </div>
+          <div class="field">
+            <label for="order">Ordenar</label>
+            <select id="order">
+              <option value="recientes">Más recientes</option>
+              <option value="titulo">Título (A–Z)</option>
+              <option value="banco">Banco (A–Z)</option>
+              <option value="tipo">Tipo (A–Z)</option>
+              <option value="usoTope">Uso del tope (desc)</option>
+            </select>
+          </div>
+
+          <div class="actions" aria-label="Exportar e importar">
+            <button id="btn-export" class="btn-small" type="button" title="E">
+              Exportar JSON
+            </button>
+            <button id="btn-import" class="btn-small" type="button" title="I">
+              Importar JSON
+            </button>
+            <input
+              id="file-import"
+              type="file"
+              accept="application/json"
+              hidden
+            />
+            <button
+              id="theme-toggle"
+              class="theme-toggle"
+              type="button"
+              title="Cambiar tema"
+            >
+              🌗
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="board">
+      <div class="section-head">
+        <h1>📋 Pizarra de promociones</h1>
+        <div class="stats" id="global-stats" aria-live="polite"></div>
+      </div>
+
+      <section id="grid" class="cards" aria-live="polite"></section>
+    </main>
+
+    <!-- FAB hamburguesa -->
+    <div class="fab" id="fab">
+      <div class="fab-menu" aria-label="Acciones rápidas" id="fab-menu">
+        <button class="fab-item" id="btn-new-gasto" type="button">
+          <span class="dot coral">💸</span> Nuevo gasto (G)
+        </button>
+        <button class="fab-item" id="btn-new-promo" type="button">
+          <span class="dot mint">➕</span> Nueva promoción (N)
+        </button>
+      </div>
+      <button
+        class="fab-main"
+        id="fab-main"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls="fab-menu"
+        type="button"
+      >
+        <span id="burger">☰</span>
+      </button>
+    </div>
+
+    <!-- Modal -->
+    <div
+      class="modal"
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="overlay" id="overlay"></div>
+      <div class="dialog" role="document">
+        <button class="close-x" id="modal-close" aria-label="Cerrar">✕</button>
+        <h2 id="modal-title">Nueva promoción</h2>
+
+        <form id="form-promo" class="form" autocomplete="off" hidden>
+          <div class="grid-2">
+            <div class="form-row">
+              <label for="p-titulo">Título</label>
+              <input
+                id="p-titulo"
+                type="text"
+                placeholder="Ej: Supermercado Coto"
+                maxlength="60"
+                required
+              />
+            </div>
+            <div class="form-row">
+              <label for="p-tipo">Tipo</label>
+              <input
+                id="p-tipo"
+                list="dl-tipo"
+                placeholder="Ej: Reintegro"
+                required
+              />
+              <datalist id="dl-tipo"></datalist>
+            </div>
+            <div class="form-row">
+              <label for="p-descuento">Descuento (%)</label>
+              <input
+                id="p-descuento"
+                type="number"
+                min="1"
+                max="100"
+                step="0.1"
+                placeholder="Ej: 20"
+                required
+              />
+            </div>
+            <div class="form-row">
+              <label for="p-tope">Tope (ARS)</label>
+              <input
+                id="p-tope"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Ej: 6000"
+                required
+              />
+            </div>
+            <div class="form-row">
+              <label for="p-banco">Banco/Billetera</label>
+              <input
+                id="p-banco"
+                list="dl-banco"
+                placeholder="Ej: Banco Galicia"
+                required
+              />
+              <datalist id="dl-banco"></datalist>
+            </div>
+            <div class="form-row">
+              <label for="p-dias">Días habilitados</label>
+              <select id="p-dias" multiple>
+                <option>Lunes</option>
+                <option>Martes</option>
+                <option>Miércoles</option>
+                <option>Jueves</option>
+                <option>Viernes</option>
+                <option>Sábado</option>
+                <option>Domingo</option>
+              </select>
+              <small style="color: var(--muted)"
+                >Tip: Ctrl/Cmd para múltiples.</small
+              >
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <button type="button" class="btn secondary" id="p-cancel">
+              Cancelar
+            </button>
+            <button type="submit" class="btn primary" id="p-submit">
+              Guardar
+            </button>
+          </div>
+        </form>
+
+        <form id="form-gasto" class="form" autocomplete="off" hidden>
+          <div class="grid-2">
+            <div class="form-row">
+              <label for="g-promo">Promoción</label>
+              <select id="g-promo" required></select>
+            </div>
+            <div class="form-row">
+              <label for="g-fecha">Fecha</label>
+              <input id="g-fecha" type="date" required />
+            </div>
+            <div class="form-row">
+              <label for="g-monto">Monto (ARS)</label>
+              <input
+                id="g-monto"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="Ej: 5000"
+                required
+              />
+            </div>
+            <div class="form-row">
+              <label for="g-local">Local/Descripción</label>
+              <input
+                id="g-local"
+                type="text"
+                maxlength="80"
+                placeholder="Ej: Supermercado Coto"
+              />
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <button type="button" class="btn secondary" id="g-cancel">
+              Cancelar
+            </button>
+            <button type="submit" class="btn primary" id="g-submit">
+              Registrar gasto
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      // ==== Helpers ====
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+      const fmtARS = (n) =>
+        Number(n || 0).toLocaleString("es-AR", {
+          style: "currency",
+          currency: "ARS",
+          maximumFractionDigits: 0,
+        });
+      const LS_PROMOS = "promociones",
+        LS_GASTOS = "gastos",
+        LS_THEME = "theme";
+
+      const getPromos = () =>
+        JSON.parse(localStorage.getItem(LS_PROMOS) || "[]");
+      const setPromos = (arr) =>
+        localStorage.setItem(LS_PROMOS, JSON.stringify(arr));
+      const getGastos = () =>
+        JSON.parse(localStorage.getItem(LS_GASTOS) || "[]");
+      const setGastos = (arr) =>
+        localStorage.setItem(LS_GASTOS, JSON.stringify(arr));
+
+      const unique = (key) =>
+        [
+          ...new Set(
+            getPromos()
+              .map((p) => p[key])
+              .filter(Boolean)
+          ),
+        ].sort((a, b) => String(a).localeCompare(String(b), "es"));
+      const escapeHtml = (s = "") =>
+        String(s).replace(/[&<>"']/g, (m) =>
+          m === "&"
+            ? "&amp;"
+            : m === "<"
+            ? "&lt;"
+            : m === ">"
+            ? "&gt;"
+            : m === '"'
+            ? "&quot;"
+            : "&#39;"
+        );
+
+      const gastoMaximo = (tope, desc) => Math.ceil(tope / (desc / 100));
+
+      const calcStats = (promo, gastos) => {
+        const list = gastos.filter(
+          (g) => String(g.promoId) === String(promo.id)
+        );
+        const total = list.reduce((a, g) => a + Number(g.monto || 0), 0);
+        const reintegroPosible = total * (promo.descuento / 100);
+        const reintegro = Math.min(reintegroPosible, promo.tope);
+        const restante = Math.max(promo.tope - reintegro, 0);
+        const gastar =
+          restante > 0 ? Math.ceil(restante / (promo.descuento / 100)) : 0;
+        const uso = promo.tope ? reintegro / promo.tope : 0;
+        return { list, total, reintegro, gastar, uso };
+      };
+
+      // ==== UI refs ====
+      const grid = $("#grid");
+      const filterBanco = $("#filter-banco");
+      const filterTipo = $("#filter-tipo");
+      const orderSelect = $("#order");
+      const statsWrap = $("#global-stats");
+
+      // Export/Import
+      const btnExport = $("#btn-export");
+      const btnImport = $("#btn-import");
+      const fileImport = $("#file-import");
+
+      // Theme
+      const themeToggle = $("#theme-toggle");
+
+      // FAB
+      const fab = $("#fab"),
+        fabMain = $("#fab-main"),
+        fabMenu = $("#fab-menu");
+      const btnNewPromo = $("#btn-new-promo");
+      const btnNewGasto = $("#btn-new-gasto");
+
+      // Modal
+      const modal = $("#modal"),
+        overlay = $("#overlay"),
+        modalClose = $("#modal-close");
+      const formPromo = $("#form-promo"),
+        formGasto = $("#form-gasto");
+      const modalTitle = $("#modal-title");
+
+      const pTitulo = $("#p-titulo"),
+        pTipo = $("#p-tipo"),
+        pDescuento = $("#p-descuento"),
+        pTope = $("#p-tope"),
+        pBanco = $("#p-banco"),
+        pDias = $("#p-dias");
+      const gPromo = $("#g-promo"),
+        gFecha = $("#g-fecha"),
+        gMonto = $("#g-monto"),
+        gLocal = $("#g-local");
+
+      const pCancel = $("#p-cancel"),
+        gCancel = $("#g-cancel");
+      const dlTipo = $("#dl-tipo"),
+        dlBanco = $("#dl-banco");
+      const toast = $("#toast");
+
+      let editingId = null;
+
+      // ==== Toast ====
+      const showToast = (msg) => {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1800);
+      };
+
+      // ==== Theme (persistencia) ====
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem(LS_THEME, theme);
+      }
+      function toggleTheme() {
+        const cur =
+          document.documentElement.getAttribute("data-theme") || "light";
+        applyTheme(cur === "light" ? "dark" : "light");
+      }
+      themeToggle.addEventListener("click", toggleTheme);
+
+      // ==== FAB ====
+      function toggleFab(e) {
+        e?.stopPropagation();
+        const isOpen = fab.classList.toggle("open");
+        fabMain.setAttribute("aria-expanded", String(isOpen));
+        $("#burger").textContent = isOpen ? "×" : "☰";
+      }
+      fabMain.addEventListener("click", toggleFab);
+      document.addEventListener("click", (e) => {
+        if (!fab.contains(e.target)) {
+          fab.classList.remove("open");
+          fabMain.setAttribute("aria-expanded", "false");
+          $("#burger").textContent = "☰";
+        }
+      });
+      btnNewPromo.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openPromoModal();
+      });
+      btnNewGasto.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openGastoModal();
+      });
+
+      // ==== Modal helpers ====
+      function openModal() {
+        modal.classList.add("open");
+        fab.classList.remove("open");
+        fabMain.setAttribute("aria-expanded", "false");
+        $("#burger").textContent = "☰";
+        document.body.style.overflow = "hidden";
+      }
+      function closeModal() {
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+        editingId = null;
+        formPromo.reset();
+        formGasto.reset();
+        formPromo.hidden = true;
+        formGasto.hidden = true;
+      }
+      overlay.addEventListener("click", closeModal);
+      modalClose.addEventListener("click", closeModal);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open"))
+          closeModal();
+      });
+
+      // ==== Abrir Modales ====
+      function openPromoModal(promo = null) {
+        modalTitle.textContent = promo ? "Editar promoción" : "Nueva promoción";
+        formGasto.hidden = true;
+        formPromo.hidden = false;
+        refillDatalists();
+        if (promo) {
+          editingId = promo.id;
+          pTitulo.value = promo.titulo;
+          pTipo.value = promo.tipo;
+          pDescuento.value = promo.descuento;
+          pTope.value = promo.tope;
+          pBanco.value = promo.banco;
+          Array.from(pDias.options).forEach(
+            (o) => (o.selected = (promo.dias || []).includes(o.value))
+          );
+        } else {
+          editingId = null;
+          formPromo.reset();
+          Array.from(pDias.options).forEach((o) => (o.selected = false));
+        }
+        openModal();
+        setTimeout(() => pTitulo.focus(), 50);
+      }
+      function openGastoModal() {
+        modalTitle.textContent = "Nuevo gasto";
+        formPromo.hidden = true;
+        formGasto.hidden = false;
+        const promos = getPromos();
+        gPromo.innerHTML =
+          '<option value="">Seleccioná promoción</option>' +
+          promos
+            .map(
+              (p) => `<option value="${p.id}">${escapeHtml(p.titulo)}</option>`
+            )
+            .join("");
+        openModal();
+        setTimeout(() => gPromo.focus(), 50);
+      }
+
+      // ==== Datalists ====
+      function refillDatalists() {
+        dlTipo.innerHTML = unique("tipo")
+          .map((v) => `<option value="${escapeHtml(v)}">`)
+          .join("");
+        dlBanco.innerHTML = unique("banco")
+          .map((v) => `<option value="${escapeHtml(v)}">`)
+          .join("");
+      }
+
+      // ==== Filters & order ====
+      function setupFilters() {
+        const banks = ["Todos", ...unique("banco")];
+        filterBanco.innerHTML = banks
+          .map(
+            (b) =>
+              `<option value="${
+                b === "Todos" ? "all" : escapeHtml(b)
+              }">${b}</option>`
+          )
+          .join("");
+        const types = ["Todos", ...unique("tipo")];
+        filterTipo.innerHTML = types
+          .map(
+            (t) =>
+              `<option value="${
+                t === "Todos" ? "all" : escapeHtml(t)
+              }">${t}</option>`
+          )
+          .join("");
+      }
+      [filterBanco, filterTipo, orderSelect].forEach((el) =>
+        el.addEventListener("change", () => {
+          renderBoard();
+          renderGlobalStats();
+        })
+      );
+
+      // ==== Global Stats ====
+      function computeGlobalStats() {
+        const promos = getPromos();
+        const gastos = getGastos();
+
+        let totalGastado = 0;
+        let totalReintegro = 0;
+        let usos = [];
+
+        for (const p of promos) {
+          const s = calcStats(p, gastos);
+          totalGastado += s.total;
+          totalReintegro += s.reintegro;
+          if (p.tope > 0) usos.push(s.uso);
+        }
+        const usoPromedio = usos.length
+          ? usos.reduce((a, b) => a + b, 0) / usos.length
+          : 0;
+        return { totalGastado, totalReintegro, usoPromedio };
+      }
+      function renderGlobalStats() {
+        const { totalGastado, totalReintegro, usoPromedio } =
+          computeGlobalStats();
+        statsWrap.innerHTML = `
+      <div class="stat"><div class="k">Total gastado</div><div class="v">${fmtARS(
+        totalGastado
+      )}</div></div>
+      <div class="stat"><div class="k">Total reintegro</div><div class="v">${fmtARS(
+        totalReintegro
+      )}</div></div>
+      <div class="stat"><div class="k">% uso promedio</div><div class="v">${Math.round(
+        usoPromedio * 100
+      )}%</div></div>
+    `;
+      }
+
+      // ==== Render board ====
+      function renderBoard() {
+        const banco = filterBanco.value || "all";
+        const tipo = filterTipo.value || "all";
+        const order = orderSelect.value || "recientes";
+
+        let promos = getPromos();
+        if (banco !== "all") promos = promos.filter((p) => p.banco === banco);
+        if (tipo !== "all") promos = promos.filter((p) => p.tipo === tipo);
+
+        const gastos = getGastos();
+        const array = promos.map((p) => ({ p, s: calcStats(p, gastos) }));
+
+        switch (order) {
+          case "titulo":
+            array.sort((a, b) => a.p.titulo.localeCompare(b.p.titulo, "es"));
+            break;
+          case "banco":
+            array.sort((a, b) => a.p.banco.localeCompare(b.p.banco, "es"));
+            break;
+          case "tipo":
+            array.sort((a, b) => a.p.tipo.localeCompare(b.p.tipo, "es"));
+            break;
+          case "usoTope":
+            array.sort((a, b) => b.s.uso - a.s.uso);
+            break;
+          default:
+            array.sort((a, b) => Number(b.p.id) - Number(a.p.id));
+        }
+
+        grid.innerHTML = "";
+        if (!array.length) {
+          grid.innerHTML =
+            '<div style="width:100%;text-align:center;color:#98a2b3;padding:1.2rem;border:1.5px dashed var(--line);border-radius:14px;background:var(--panel);">No hay promociones para mostrar.</div>';
+          return;
+        }
+
+        for (const { p, s } of array) {
+          const maxG = gastoMaximo(p.tope, p.descuento);
+          const pct = Math.max(0, Math.min(100, Math.round(s.uso * 100)));
+          const days =
+            p.dias && p.dias.length
+              ? p.dias
+                  .map(
+                    (d) =>
+                      `<span class="badge-day" title="${d}">${d.slice(
+                        0,
+                        3
+                      )}</span>`
+                  )
+                  .join(" ")
+              : '<span class="badge-day" title="Cualquier día">Any</span>';
+
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+        <div class="card-header">
+          <div class="card-title">
+            <div class="donut" style="--p:${pct / 100}; --donut-color:${
+            s.uso >= 1 ? "#FF6B6B" : "#06D6A0"
+          }">
+              <span>${pct}%</span>
+            </div>
+            <h3 title="${escapeHtml(p.titulo)}">${escapeHtml(p.titulo)}</h3>
+          </div>
+          <span class="pill" title="Gasto máx. para tope">${fmtARS(maxG)}</span>
+        </div>
+
+        <div class="kv">
+          <strong>Tipo:</strong><span>${escapeHtml(p.tipo || "—")}</span>
+          <strong>Desc.:</strong><span>${Number(p.descuento)}%</span>
+          <strong>Tope:</strong><span>${fmtARS(p.tope)}</span>
+          <strong>Banco:</strong><span>${escapeHtml(p.banco || "—")}</span>
+          <strong>Días:</strong><span class="days">${days}</span>
+        </div>
+
+        <div class="progress" title="Uso del tope: ${pct}%"><span style="width:${pct}%"></span></div>
+        <div class="meta"><span>0%</span><span>${pct}%</span><span>100%</span></div>
+
+        <div class="summary">
+          <div>Gastado: <strong>${fmtARS(s.total)}</strong></div>
+          <div>Reintegro: <strong>${fmtARS(s.reintegro)}</strong></div>
+          <div>Restante a gastar: <strong>${fmtARS(s.gastar)}</strong></div>
+        </div>
+
+        <div class="row-actions">
+          <button class="icon-btn" title="Editar" data-act="edit" data-id="${
+            p.id
+          }">✏️</button>
+          <button class="icon-btn" title="Duplicar" data-act="clone" data-id="${
+            p.id
+          }">🧬</button>
+          <button class="icon-btn" title="Eliminar" data-act="del" data-id="${
+            p.id
+          }">🗑️</button>
+        </div>
+      `;
+
+          card.addEventListener("click", (ev) => {
+            const btn = ev.target.closest("[data-act]");
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const act = btn.dataset.act;
+            if (act === "edit") editPromo(id);
+            if (act === "clone") clonePromo(id);
+            if (act === "del") deletePromo(id);
+          });
+
+          grid.appendChild(card);
+        }
+      }
+
+      // ==== CRUD Promos ====
+      function savePromo(e) {
+        e.preventDefault();
+        const titulo = pTitulo.value.trim() || "Promoción sin título";
+        const tipo = pTipo.value.trim() || "No especificado";
+        const descuento = Number(pDescuento.value);
+        const tope = Number(pTope.value);
+        const banco = pBanco.value.trim() || "No especificado";
+        const dias = Array.from(pDias.selectedOptions).map((o) => o.value);
+
+        if (!descuento || descuento <= 0 || descuento > 100 || tope < 0) {
+          showToast("Completá valores válidos");
+          return;
+        }
+
+        const promos = getPromos();
+        if (editingId) {
+          const idx = promos.findIndex(
+            (pp) => String(pp.id) === String(editingId)
+          );
+          if (idx > -1) {
+            promos[idx] = {
+              ...promos[idx],
+              titulo,
+              tipo,
+              descuento,
+              tope,
+              banco,
+              dias,
+            };
+          }
+          setPromos(promos);
+          showToast("¡Cambios guardados!");
+        } else {
+          const id = Date.now();
+          promos.unshift({ id, titulo, tipo, descuento, tope, banco, dias });
+          setPromos(promos);
+          showToast("¡Promoción creada!");
+        }
+        closeModal();
+        setupFilters();
+        renderBoard();
+        renderGlobalStats();
+      }
+
+      function editPromo(id) {
+        const promo = getPromos().find((p) => String(p.id) === String(id));
+        if (!promo) return;
+        openPromoModal(promo);
+      }
+
+      function clonePromo(id) {
+        const promos = getPromos();
+        const p = promos.find((pp) => String(pp.id) === String(id));
+        if (!p) return;
+        const c = { ...p, id: Date.now(), titulo: p.titulo + " (copia)" };
+        promos.unshift(c);
+        setPromos(promos);
+        showToast("Promoción duplicada");
+        setupFilters();
+        renderBoard();
+        renderGlobalStats();
+      }
+
+      function deletePromo(id) {
+        if (!confirm("¿Eliminar esta promoción y sus gastos asociados?"))
+          return;
+        let promos = getPromos();
+        let gastos = getGastos();
+        gastos = gastos.filter((g) => String(g.promoId) !== String(id));
+        promos = promos.filter((p) => String(p.id) !== String(id));
+        setPromos(promos);
+        setGastos(gastos);
+        showToast("Promoción eliminada");
+        renderBoard();
+        renderGlobalStats();
+      }
+
+      // ==== Gastos ====
+      function saveGasto(e) {
+        e.preventDefault();
+        const promoId = gPromo.value;
+        const fecha = gFecha.value;
+        const monto = Number(gMonto.value);
+        const local = (gLocal.value || "Sin descripción").trim();
+        if (!promoId || !fecha || !monto || monto <= 0) {
+          showToast("Completá los campos");
+          return;
+        }
+
+        const formattedDate = new Date(fecha).toLocaleDateString("es-AR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        });
+        const gastos = getGastos();
+        gastos.unshift({ promoId, monto, local, fecha: formattedDate });
+        setGastos(gastos);
+
+        closeModal();
+        showToast("Gasto registrado");
+        renderBoard();
+        renderGlobalStats();
+      }
+
+      // ==== Import / Export ====
+      function exportJson() {
+        const data = {
+          promociones: getPromos(),
+          gastos: getGastos(),
+          exportedAt: new Date().toISOString(),
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "promos-gastos.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Archivo exportado");
+      }
+      function importJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const json = JSON.parse(e.target.result);
+            if (Array.isArray(json.promociones) && Array.isArray(json.gastos)) {
+              setPromos(json.promociones);
+              setGastos(json.gastos);
+              setupFilters();
+              renderBoard();
+              renderGlobalStats();
+              showToast("Datos importados");
+            } else {
+              alert('JSON inválido: faltan "promociones" y/o "gastos".');
+            }
+          } catch {
+            alert("No se pudo leer el JSON.");
+          }
+        };
+        reader.readAsText(file);
+      }
+      $("#btn-export").addEventListener("click", exportJson);
+      $("#btn-import").addEventListener("click", () => fileImport.click());
+      fileImport.addEventListener("change", (e) =>
+        importJson(e.target.files?.[0])
+      );
+
+      // ==== Formularios ====
+      formPromo.addEventListener("submit", savePromo);
+      formGasto.addEventListener("submit", saveGasto);
+      pCancel.addEventListener("click", closeModal);
+      gCancel.addEventListener("click", closeModal);
+      [pDescuento, pTope, gMonto].forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const v = Number(inp.value);
+          if (!Number.isFinite(v)) return;
+          if (inp === pDescuento && v > 100) inp.value = 100;
+          if (v < 0) inp.value = 0;
+        });
+      });
+
+      // ==== Atajos de teclado ====
+      function isTypingTarget(el) {
+        return ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+      }
+      window.addEventListener("keydown", (e) => {
+        if (isTypingTarget(document.activeElement)) return;
+        if (e.key.toLowerCase() === "n") {
+          e.preventDefault();
+          openPromoModal();
+        }
+        if (e.key.toLowerCase() === "g") {
+          e.preventDefault();
+          openGastoModal();
+        }
+        if (e.key.toLowerCase() === "e") {
+          e.preventDefault();
+          exportJson();
+        }
+        if (e.key.toLowerCase() === "i") {
+          e.preventDefault();
+          fileImport.click();
+        }
+      });
+
+      // ==== Init ====
+      function init() {
+        // tema guardado
+        const savedTheme =
+          localStorage.getItem(LS_THEME) ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light");
+        applyTheme(savedTheme);
+
+        setupFilters();
+        refillDatalists();
+        renderBoard();
+        renderGlobalStats();
+      }
+      window.addEventListener("load", init);
+    </script>
+  </body>
+</html>

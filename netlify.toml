@@ -1,0 +1,9 @@
+# netlify.toml
+[build]
+  publish = "."         # la carpeta que se publica (raíz)
+  command = ""          # no compila nada, es sitio estático
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    cache-control = "public, max-age=3600"
